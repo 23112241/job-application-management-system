@@ -1,5 +1,7 @@
 package com.jobportal.controller;
 
+import com.jobportal.dto.LoginRequest;
+import com.jobportal.dto.LoginResponse;
 import com.jobportal.dto.RegisterRequest;
 import com.jobportal.entity.User;
 import com.jobportal.service.UserService;
@@ -32,9 +34,18 @@ public class UserController {
                 "message", "User registered successfully",
                 "email", savedUser.getEmail()
         );
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+
+        LoginResponse response = userService.login(request);
+
+        return ResponseEntity.ok(response);
+    }
+
 }
