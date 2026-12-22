@@ -5,6 +5,10 @@ import com.jobportal.dto.JobResponse;
 import com.jobportal.service.JobService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -31,12 +36,51 @@ public class JobController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JobResponse>> getAllJobs() {
-        return ResponseEntity.ok(jobService.getAllJobs());
+    public ResponseEntity<Page<JobResponse>> searchJobs(@RequestParam(required = false) String keyword,
+                                                        @RequestParam(required = false) String location,
+                                                        @RequestParam(required = false) BigDecimal minSalary,
+                                                        @RequestParam(required = false) BigDecimal maxSalary,
+                                                        @RequestParam(defaultValue = "0") int page,
+                                                        @RequestParam(defaultValue = "10") int size,
+                                                        @RequestParam(defaultValue = "createdAt") String sortBy,
+                                                        @RequestParam(defaultValue = "desc") String direction) {
+
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid pagination values");
+        }
+
+        if (!List.of("createdAt", "salary", "title", "company")
+                .contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sort field");
+        }
+
+        Sort.Direction sortDirection = Sort.Direction.fromString(direction);
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
+
+        Page<JobResponse> jobs = jobService.searchJobs(keyword, location, minSalary, maxSalary, pageable);
+
+        return ResponseEntity.ok(jobs);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<JobResponse> getJobById(@PathVariable Long id) {
         return ResponseEntity.ok(jobService.getJobById(id));
+    }
+
+    @PutMapping("{id}")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    public ResponseEntity<JobResponse> updateJob(@PathVariable Long id, @Valid @RequestBody JobRequest request,
+                                                 @AuthenticationPrincipal UserDetails userDetails) {
+        JobResponse response=jobService.updateJob(id,request,userDetails);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    public ResponseEntity<Void> deleteJob(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+
+        jobService.deleteJob(id, userDetails);
+        return ResponseEntity.noContent().build();
     }
 }
