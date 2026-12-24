@@ -43,4 +43,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleApplicationNotFound(ApplicationNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
+
+    @ExceptionHandler(ResumeNotFoundException.class)
+    public ResponseEntity<?> handleResumeNotFound(ResumeNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidResumeException.class)
+    public ResponseEntity<?> handleInvalidResume(InvalidResumeException ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
 }
