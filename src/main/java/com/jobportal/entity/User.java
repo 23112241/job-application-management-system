@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(nullable = false,length=100)
     private String name;
@@ -36,7 +36,7 @@ public class User {
     public void oncreate() {
         this.createdAt = LocalDateTime.now();
     }
-    public long getId() {
+    public Long getId() {
         return id;
     }
     public String getName() {

@@ -20,6 +20,10 @@ public class Application {
     @JoinColumn(name="job_id",nullable = false)
     private Job job;
 
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="resume_id")
+    private Resume resume;
+
     @Enumerated(EnumType.STRING)
     private ApplicationStatus status;
 
@@ -47,4 +51,6 @@ public class Application {
 
     public LocalDateTime getAppliedAt() { return appliedAt; }
     public void setAppliedAt(LocalDateTime appliedAt) { this.appliedAt = appliedAt; }
+    public Resume getResume() { return resume; }
+    public void setResume(Resume resume) { this.resume = resume; }
 }

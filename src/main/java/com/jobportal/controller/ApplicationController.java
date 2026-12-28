@@ -5,8 +5,8 @@ import com.jobportal.dto.ApplicationResponse;
 import com.jobportal.dto.ApplicationStatusRequest;
 import com.jobportal.service.ApplicationService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.Resource;
+import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,11 +25,23 @@ public class ApplicationController {
 
     @PostMapping("/jobs/{jobId}")
     @PreAuthorize("hasRole('JOB_SEEKER')")
-    public ResponseEntity<ApplicationResponse> applyForJob(@PathVariable Long jobId, @AuthenticationPrincipal UserDetails userDetails) {
-        ApplicationResponse response = applicationService.applyForJob(jobId, userDetails.getUsername());
+    public ResponseEntity<ApplicationResponse> applyForJob(@PathVariable Long jobId,
+            @RequestParam Long resumeId, @AuthenticationPrincipal UserDetails userDetails) {
+
+        ApplicationResponse response = applicationService.applyForJob(jobId, resumeId, userDetails.getUsername());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    @GetMapping("/{applicationId}/resume")
+    @PreAuthorize("hasAnyRole('RECRUITER','ADMIN')")
+    public ResponseEntity<Resource> downloadApplicantResume(@PathVariable Long applicationId,
+            @AuthenticationPrincipal UserDetails userDetails) {
 
+        Resource resource = applicationService.downloadApplicantResume(applicationId, userDetails.getUsername());
+
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                                .filename(resource.getFilename()).build().toString()).body(resource);
     }
     @GetMapping("/my")
     @PreAuthorize("hasRole('JOB_SEEKER')")

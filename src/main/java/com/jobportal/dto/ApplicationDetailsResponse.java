@@ -6,6 +6,6 @@ import java.time.LocalDateTime;
 
 public record ApplicationDetailsResponse(Long applicationId, Long jobId, String jobTitle, Long applicantId,
                                          String applicantName, String applicantEmail, ApplicationStatus status,
-                                         LocalDateTime appliedAt) {
+                                         Long resumeId, String resumeFileName, LocalDateTime appliedAt) {
 
 }

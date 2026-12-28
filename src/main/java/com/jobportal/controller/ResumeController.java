@@ -69,6 +69,8 @@ public class ResumeController {
                 .body(resource);
     }
 
+
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('JOB_SEEKER')")
     public ResponseEntity<Void> deleteResume(
