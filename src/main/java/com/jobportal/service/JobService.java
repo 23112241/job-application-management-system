@@ -19,10 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 @Transactional(readOnly = true)
 public class JobService {
+    private static final Logger log = LoggerFactory.getLogger(JobService.class);
     private JobRepository jobRepository;
     private UserRepository userRepository;
     public JobService(JobRepository jobRepository,
@@ -32,7 +34,7 @@ public class JobService {
     }
     @Transactional
     public JobResponse createJob(JobRequest request, String recruiterEmail) {
-
+        log.info("Creating a new job");
         User recruiter = userRepository.findByEmail(recruiterEmail)
                 .orElseThrow(() ->
                         new UsernameNotFoundException("Recruiter not found"));
@@ -62,10 +64,14 @@ public class JobService {
     public JobResponse getJobById(Long id) {
 
         Job job = jobRepository.findById(id)
-                .orElseThrow(() ->
-                        new JobNotFoundException("Job not found with ID: " + id));
+                .orElseThrow(() ->{
+                        log.warn("Job not found: {}", id);
+                       return new JobNotFoundException("Job not found with ID: " + id);
+                });
+
 
         return mapToResponse(job);
+
     }
     private JobResponse mapToResponse(Job job) {
 

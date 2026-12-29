@@ -33,13 +33,16 @@ public class ApplicationService {
     private final JobRepository jobRepository;
     private final ResumeRepository resumeRepository;
     private final FileStorageService fileStorageService;
+    private final NotificationService notificationService;
     public ApplicationService(UserRepository userRepository, ApplicationRepository applicationRepository,
-                              JobRepository jobRepository, ResumeRepository resumeRepository, FileStorageService fileStorageService) {
+                              JobRepository jobRepository, ResumeRepository resumeRepository,
+                              FileStorageService fileStorageService,NotificationService notificationService) {
         this.userRepository = userRepository;
         this.applicationRepository = applicationRepository;
         this.jobRepository = jobRepository;
         this.resumeRepository = resumeRepository;
         this.fileStorageService = fileStorageService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -87,6 +90,13 @@ public class ApplicationService {
 
         Application saved = applicationRepository.save(application);
 
+        notificationService.createNotification(
+                job.getRecruiter(),
+                "New application received",
+                applicant.getName() + " applied for " + job.getTitle(),
+                "APPLICATION_SUBMITTED"
+        );
+
         return mapToResponse(saved);
     }
     private ApplicationResponse mapToResponse(Application application) {
@@ -120,6 +130,7 @@ public class ApplicationService {
         return applicationRepository.findByJobId(jobId)
                 .stream().map(this::mapToDetailsResponse).toList();
     }
+
     @Transactional
     public ApplicationDetailsResponse updateApplicationStatus(Long applicationId, ApplicationStatus newStatus, UserDetails userDetails) {
 
@@ -141,8 +152,22 @@ public class ApplicationService {
 
         Application updated = applicationRepository.save(application);
 
+        ApplicationStatus oldStatus = application.getStatus();
+        application.setStatus(newStatus);
+        Application saved = applicationRepository.save(application);
+        if (oldStatus != newStatus) {
+            notificationService.createNotification(
+                    application.getApplicant(),
+                    "Application status updated",
+                    "Your application for "
+                            + application.getJob().getTitle()
+                            + " changed from " + oldStatus
+                            + " to " + newStatus,
+                    "STATUS_UPDATED");
+        }
         return mapToDetailsResponse(updated);
     }
+
     public Resource downloadApplicantResume(Long applicationId, String recruiterEmail) {
 
         User recruiter = userRepository.findByEmail(recruiterEmail)

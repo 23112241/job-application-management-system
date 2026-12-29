@@ -1,11 +1,15 @@
 package com.jobportal.exception;
 
+import com.jobportal.common.ApiErrorResponse;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.nio.file.AccessDeniedException;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -52,5 +56,37 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidResumeException.class)
     public ResponseEntity<?> handleInvalidResume(InvalidResumeException ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(error -> errors.put(
+                                error.getField(),
+                                error.getDefaultMessage()));
+
+        ApiErrorResponse response = ApiErrorResponse.of("Validation failed", errors);
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
+
+        ApiErrorResponse response = ApiErrorResponse.of("Invalid request parameters",
+                Map.of("parameter", "One or more parameters have invalid values"));
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception ex) {
+
+        ApiErrorResponse response = ApiErrorResponse.of(
+                "Something went wrong. Please try again later.", Map.of());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }

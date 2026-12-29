@@ -1,5 +1,6 @@
 package com.jobportal.controller;
 
+import com.jobportal.common.ApiResponse;
 import com.jobportal.dto.JobRequest;
 import com.jobportal.dto.JobResponse;
 import com.jobportal.service.JobService;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -21,6 +23,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/jobs")
+@Validated
 public class JobController {
     private JobService jobService;
     public JobController(JobService jobService) {
@@ -28,11 +31,12 @@ public class JobController {
     }
     @PostMapping
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
-    public ResponseEntity<JobResponse> createJob(@Valid @RequestBody JobRequest request,
-                                                 @AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<ApiResponse<JobResponse>> createJob(@Valid @RequestBody JobRequest request,
+                                                              @AuthenticationPrincipal UserDetails userDetails) {
         JobResponse response = jobService.createJob(request, userDetails.getUsername());
+        ApiResponse<JobResponse> apiResponse = ApiResponse.success("Job created successfully", response);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
     }
 
     @GetMapping
@@ -64,8 +68,12 @@ public class JobController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<JobResponse> getJobById(@PathVariable Long id) {
-        return ResponseEntity.ok(jobService.getJobById(id));
+    public ResponseEntity<ApiResponse<JobResponse>> getJobById(@PathVariable Long id) {
+        JobResponse job = jobService.getJobById(id);
+
+        ApiResponse<JobResponse> response = ApiResponse.success("Job fetched successfully", job);
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("{id}")
