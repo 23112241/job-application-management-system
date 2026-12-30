@@ -48,29 +48,17 @@ class UserRegistrationIntegrationTest {
         User savedUser = userService.registerUser(request);
 
         // 3. Check whether user was saved
-        Optional<User> result =
-                userRepository.findByEmail("integration@gmail.com");
+        Optional<User> result = userRepository.findByEmail("arun@gmail.com");
 
         assertTrue(result.isPresent());
 
         // 4. Check whether the password was encrypted
-        assertNotEquals(
-                "password123",
-                savedUser.getPassword()
-        );
+        assertNotEquals("password123", savedUser.getPassword());
 
-        assertTrue(
-                passwordEncoder.matches(
-                        "password123",
-                        savedUser.getPassword()
-                )
-        );
+        assertTrue(passwordEncoder.matches("password123", savedUser.getPassword()));
 
         // 5. Check user details
         assertEquals("Arun", result.get().getName());
-        assertEquals(
-                "integration@gmail.com",
-                result.get().getEmail()
-        );
+        assertEquals("arun@gmail.com", result.get().getEmail());
     }
 }

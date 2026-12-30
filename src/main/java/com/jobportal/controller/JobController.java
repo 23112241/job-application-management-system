@@ -4,6 +4,9 @@ import com.jobportal.common.ApiResponse;
 import com.jobportal.dto.JobRequest;
 import com.jobportal.dto.JobResponse;
 import com.jobportal.service.JobService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,10 +23,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+@SecurityRequirement(name = "Bearer Authentication")
+@Tag(name = "Jobs", description = "Job management APIs")
 @RestController
 @RequestMapping("/api/v1/jobs")
 @Validated
+@Tag(name = "Jobs", description = "Job management APIs")
 public class JobController {
     private JobService jobService;
     public JobController(JobService jobService) {
@@ -67,6 +72,11 @@ public class JobController {
         return ResponseEntity.ok(jobs);
     }
 
+
+    @Operation(
+            summary = "Get job by ID",
+            description = "Fetch job details using job ID"
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<JobResponse>> getJobById(@PathVariable Long id) {
         JobResponse job = jobService.getJobById(id);
