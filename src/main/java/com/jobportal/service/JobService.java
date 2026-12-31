@@ -87,6 +87,18 @@ public class JobService {
         );
     }
 
+    @Transactional
+    public void reserveVacancy(Long jobId) {
+
+        Job job = jobRepository.findByIdForUpdate(jobId).orElseThrow(() -> new RuntimeException("Job not found"));
+
+        if (job.getVacancies() <= 0) {
+            throw new RuntimeException("No vacancies available");
+        }
+
+        job.setVacancies(job.getVacancies() - 1);
+    }
+
     private Job getJobAndCheckOwnership(Long id, UserDetails userDetails){
         Job job =jobRepository.findById(id).orElseThrow(()->new JobNotFoundException("Job not found with ID: " + id));
 

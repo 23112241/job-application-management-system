@@ -10,6 +10,13 @@ import java.time.LocalTime;
 @Entity
 @Table(name="jobs")
 public class Job {
+
+    @Column(nullable = false)
+    private Integer vacancies;
+
+    @Version
+    private Long version;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -58,4 +65,7 @@ public class Job {
     public User getRecruiter() { return recruiter; }
     public void setRecruiter(User recruiter) { this.recruiter = recruiter; }
 
+    public Integer getVacancies() {return vacancies;}
+
+    public void setVacancies(Integer vacancies) {this.vacancies = vacancies;}
 }
